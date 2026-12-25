@@ -1,0 +1,6 @@
+.godot/
+*.tmp
+
+# Original photos (contain GPS location)
+*.jpg
+*.jpg.import

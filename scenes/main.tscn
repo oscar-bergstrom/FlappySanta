@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ground.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/team.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ground/house_red.tscn" id="o0"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ground/house_yellow.tscn" id="o1"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ground/spruce.tscn" id="o2"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ground/snowman.tscn" id="o3"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/air/helicopter.tscn" id="o4"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/air/bird.tscn" id="o5"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/air/plane.tscn" id="o6"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+ground_obstacles = Array[PackedScene]([ExtResource("o0"), ExtResource("o1"), ExtResource("o2"), ExtResource("o3")])
+air_obstacles = Array[PackedScene]([ExtResource("o4"), ExtResource("o5"), ExtResource("o6")])
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Obstacles" type="Node2D" parent="."]
+
+[node name="Ground" type="Node2D" parent="."]
+position = Vector2(0, 540)
+script = ExtResource("3")
+
+[node name="Team" parent="." instance=ExtResource("4")]
+position = Vector2(230, 270)
+
+[node name="Snow" type="CPUParticles2D" parent="."]
+position = Vector2(533, -10)
+amount = 140
+lifetime = 12.0
+preprocess = 12.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 1)
+direction = Vector2(0, 1)
+spread = 20.0
+gravity = Vector2(-4, 0)
+initial_velocity_min = 50.0
+initial_velocity_max = 90.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(1, 1, 1, 0.75)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Score" type="Label" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.2, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 64
+text = "0 m"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="HUD"]
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -170.0
+offset_bottom = 170.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.2, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1

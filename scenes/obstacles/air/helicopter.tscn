@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/obstacle.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/obstacles/air/helicopter.svg" id="2"]
+
+[node name="Helicopter" type="Area2D"]
+script = ExtResource("1")
+fly_speed = 100.0
+display_width = 140.0
+bob_height = 6.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
