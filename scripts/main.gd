@@ -18,6 +18,19 @@ const SAVE_PATH := "user://highscore.cfg"
 @export_range(0.0, 1.0) var ground_only_chance := 0.4
 @export_range(0.0, 1.0) var air_only_chance := 0.35
 
+## The values above apply to the first level. Each new level makes them harder.
+@export_group("Levels")
+## Meters between two levels.
+@export var level_length := 100.0
+## Levels after the first one. The difficulty stops rising after the last.
+@export var max_level := 4
+## Added to the scroll speed per level, in pixels per second.
+@export var speed_step := 20.0
+## Removed from the smallest opening per level.
+@export var gap_step := 10.0
+## Added per level to the share of spots with obstacles both below and above.
+@export_range(0.0, 0.3) var both_step := 0.1
+
 ## The ground stays this far above the bottom of the screen.
 const GROUND_HEIGHT := 60.0
 ## Screens narrower than this get black bars instead of a taller playfield.
@@ -31,6 +44,11 @@ var _distance := 0.0
 ## Where the latest spot for obstacles is now. Scrolls with the ground.
 var _last_spot_x := 0.0
 var can_restart := false
+## 0 is the first level.
+var level := 0
+## How much faster than the first level everything moves. Changes smoothly.
+var _speed_factor := 1.0
+var _banner_tween: Tween
 
 @onready var team: SleighTeam = $Team
 @onready var obstacles: Node2D = $Obstacles
@@ -39,6 +57,7 @@ var can_restart := false
 @onready var snow: CPUParticles2D = $Snow
 @onready var score_label: Label = $HUD/Score
 @onready var message_label: Label = $HUD/Message
+@onready var level_label: Label = $HUD/Level
 
 
 func _ready() -> void:
@@ -67,17 +86,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if state == State.GAME_OVER:
 		return
-	ground.scroll(scroll_speed * delta)
+	# Ease into the new speed over about a second.
+	var target_factor := (scroll_speed + speed_step * level) / scroll_speed
+	_speed_factor = move_toward(_speed_factor, target_factor, speed_step / scroll_speed * delta)
+	var scrolled := scroll_speed * _speed_factor * delta
+	ground.scroll(scrolled)
 	if state != State.PLAYING:
 		return
-	_distance += scroll_speed * delta
+	_distance += scrolled
 	score = int(_distance / pixels_per_meter)
 	score_label.text = "%d m" % score
+	_update_level()
 	for obstacle: Obstacle in obstacles.get_children():
-		obstacle.position.x -= (scroll_speed + obstacle.fly_speed) * delta
+		# Flyers speed up by the same factor, so they still arrive where planned.
+		obstacle.position.x -= (scroll_speed + obstacle.fly_speed) * _speed_factor * delta
 		if obstacle.position.x < -obstacle.display_width:
 			obstacle.queue_free()
-	_last_spot_x -= scroll_speed * delta
+	_last_spot_x -= scrolled
 	_fill_with_obstacles()
 	if team.lowest_y() > ground.position.y - 40.0:
 		_game_over()
@@ -91,6 +116,36 @@ func _start() -> void:
 	_fill_with_obstacles()
 
 
+func _update_level() -> void:
+	var reached := mini(int(score / level_length), max_level)
+	if reached == level:
+		return
+	level = reached
+	level_label.text = "Nivå %d!" % (level + 1)
+	level_label.modulate.a = 1.0
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_interval(1.2)
+	_banner_tween.tween_property(level_label, "modulate:a", 0.0, 0.5)
+
+
+## Picks a flyer among those unlocked at the current level.
+func _pick_flyer() -> Obstacle:
+	var unlocked: Array[Obstacle] = []
+	for scene in air_obstacles:
+		var candidate: Obstacle = scene.instantiate()
+		if candidate.min_level <= level:
+			unlocked.append(candidate)
+		else:
+			candidate.free()
+	var chosen: Obstacle = unlocked.pick_random()
+	for candidate in unlocked:
+		if candidate != chosen:
+			candidate.free()
+	return chosen
+
+
 ## Adds obstacles until there is one waiting just outside the right edge.
 func _fill_with_obstacles() -> void:
 	while _last_spot_x < get_viewport_rect().size.x + 100.0:
@@ -102,8 +157,13 @@ func _spawn_obstacles(x: float) -> void:
 	_last_spot_x = x
 	var floor_y := ground.position.y
 	var roll := randf()
-	var has_ground := roll < ground_only_chance or roll >= ground_only_chance + air_only_chance
-	var has_air := roll >= ground_only_chance
+	# Later levels have more spots with both, taken equally from the other two.
+	var single := ground_only_chance + air_only_chance
+	var keep := maxf(single - both_step * level, 0.0) / maxf(single, 0.001)
+	var ground_only := ground_only_chance * keep
+	var air_only := air_only_chance * keep
+	var has_ground := roll < ground_only or roll >= ground_only + air_only
+	var has_air := roll >= ground_only
 	var ground_top := floor_y
 
 	if has_ground:
@@ -113,12 +173,12 @@ func _spawn_obstacles(x: float) -> void:
 		obstacles.add_child(standing)
 
 	if has_air:
-		var flyer: Obstacle = air_obstacles.pick_random().instantiate()
+		var flyer := _pick_flyer()
 		var half := flyer.get_size().y / 2.0 + flyer.bob_height
 		var highest := 30.0 + half
 		var lowest := floor_y - 250.0
 		if has_ground:
-			lowest = ground_top - gap_size - half
+			lowest = ground_top - (gap_size - gap_step * level) - half
 		# Skip the flyer if the opening would get too small.
 		if lowest < highest and has_ground:
 			flyer.free()
@@ -152,6 +212,9 @@ func _game_over() -> void:
 		return
 	state = State.GAME_OVER
 	team.active = false
+	if _banner_tween:
+		_banner_tween.kill()
+	level_label.modulate.a = 0.0
 	if score > best:
 		best = score
 		_save_best()

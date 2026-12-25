@@ -35,6 +35,12 @@ Storleken styrs av `Display Width` på scenens översta nod, och flygande sakers
 **Lägga till ett nytt hinder:** duplicera en scen, byt bild och lägg till scenen i
 `Ground Obstacles` eller `Air Obstacles` på `Main`-noden.
 
+## Nivåer
+Var 100:e meter börjar en ny nivå, upp till nivå 5 (400 m). Varje nivå ger högre fart, mindre
+öppning och oftare hinder både uppe och nere. Helikoptern dyker upp från nivå 2 och flygplanet
+från nivå 3. Ställ in under `Levels` på `Main`-noden, och `Min Level` på varje flygande sak
+(0 är första nivån).
+
 ## Justera svårigheten
 - `Main`-noden: `Scroll Speed`, `Gap Size`
 - `Main`-noden: `Pixels Per Meter` (hur snabbt metrarna räknas; 60 ger ungefär 4 m/s)

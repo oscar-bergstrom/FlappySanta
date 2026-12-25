@@ -9,6 +9,8 @@ extends Area2D
 @export var on_ground := false
 ## A flyer's own speed to the left, on top of the scrolling, in pixels per second.
 @export var fly_speed := 0.0
+## First level where this flyer appears. 0 is from the start.
+@export var min_level := 0
 ## How far a flyer bobs up and down.
 @export var bob_height := 0.0
 
