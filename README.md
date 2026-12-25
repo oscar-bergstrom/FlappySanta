@@ -43,7 +43,7 @@ från nivå 3. Ställ in under `Levels` på `Main`-noden, och `Min Level` på va
 
 ## Justera svårigheten
 - `Main`-noden: `Scroll Speed`, `Gap Size`
-- `Main`-noden: `Pixels Per Meter` (hur snabbt metrarna räknas; 60 ger ungefär 4 m/s)
+- `Main`-noden: `Pixels Per Meter` (hur snabbt metrarna räknas; 60 ger 5 m/s från start)
 - `Team`-noden: `Fall Gravity`, `Flap Velocity`
 
 ## Känslan i ekipaget

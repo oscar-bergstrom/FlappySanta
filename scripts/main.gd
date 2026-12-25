@@ -7,13 +7,13 @@ const SAVE_PATH := "user://highscore.cfg"
 
 @export var ground_obstacles: Array[PackedScene] = []
 @export var air_obstacles: Array[PackedScene] = []
-@export var scroll_speed := 250.0
-## Sets the flying speed in meters: 250 px/s at 60 px per meter is about 4 m/s.
+@export var scroll_speed := 300.0
+## Sets the flying speed in meters: 300 px/s at 60 px per meter is 5 m/s.
 @export var pixels_per_meter := 60.0
 ## Smallest opening when there is something both below and above.
 @export var gap_size := 230.0
 ## Horizontal distance between obstacles.
-@export var obstacle_spacing := 420.0
+@export var obstacle_spacing := 500.0
 ## Share of spots with only a ground obstacle, and with only a flyer. The rest get both.
 @export_range(0.0, 1.0) var ground_only_chance := 0.4
 @export_range(0.0, 1.0) var air_only_chance := 0.35
